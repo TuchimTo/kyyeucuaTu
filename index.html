@@ -480,5 +480,143 @@
         setInterval(updateCountdown, 1000);
         updateCountdown();
     </script>
+    <script>
+        const music = document.getElementById('bgMusic');
+        const musicBtn = document.getElementById('musicToggle');
+        let isPlaying = false;
+
+        // Danh sách ảnh tự chuyển đổi mỗi 2 giây
+        const photos = [
+            { src: 'anh2.jfif', caption: 'Tập thể sân trường THPT Cẩm Lý' },
+            { src: 'anh1.jfif', caption: 'Chuyến xe thanh xuân cùng lớp' },
+            { src: 'anh3.jfif', caption: 'Nhân vật chính: TuChimDai236' }
+        ];
+        let currentIndex = 0;
+        let autoSlideInterval = null;
+
+        function startAutoSlide() {
+            clearInterval(autoSlideInterval);
+            autoSlideInterval = setInterval(() => {
+                currentIndex = (currentIndex + 1) % photos.length;
+                const thumbs = document.querySelectorAll('.thumb');
+                const nextPhoto = photos[currentIndex];
+                selectPhoto(thumbs[currentIndex] || null, nextPhoto.src, nextPhoto.caption);
+            }, 2000); // 2000ms = 2 giây
+        }
+
+        // Mở phong bì, hiện thiệp, tự phát nhạc và bắt đầu tự chuyển ảnh sau mỗi 2s
+        function openInvitation() {
+            document.querySelectorAll('img[data-src]').forEach(img => {
+                if (!img.src) {
+                    img.src = img.getAttribute('data-src');
+                }
+            });
+
+            document.getElementById('envelope-screen').classList.add('hidden');
+            const inv = document.getElementById('invitation-content');
+            if (inv) {
+                inv.classList.add('show');
+                setTimeout(() => inv.classList.add('visible'), 30);
+            }
+
+            startAutoSlide();
+
+            music.play().then(() => {
+                isPlaying = true;
+                musicBtn.innerHTML = '🎶 Đang phát nhạc';
+            }).catch(() => {
+                isPlaying = false;
+                musicBtn.innerHTML = '🎵 Bật nhạc';
+            });
+        }
+
+        // Bật / tắt nhạc thủ công
+        function toggleMusic() {
+            if (!isPlaying) {
+                music.play().then(() => {
+                    isPlaying = true;
+                    musicBtn.innerHTML = '🎶 Đang phát nhạc';
+                });
+            } else {
+                music.pause();
+                isPlaying = false;
+                musicBtn.innerHTML = '🎵 Bật nhạc';
+            }
+        }
+
+        // Đổi ảnh trong album (khi bấm tay hoặc khi tự chạy)
+        function selectPhoto(el, src, caption) {
+            const mainImg = document.getElementById('mainDisplayImg');
+            mainImg.style.opacity = 0.2;
+            setTimeout(() => {
+                mainImg.src = src;
+                document.getElementById('imgCaption').innerText = caption;
+                mainImg.style.opacity = 1;
+            }, 180);
+
+            const thumbs = document.querySelectorAll('.thumb');
+            thumbs.forEach(img => img.classList.remove('active'));
+            if (el) {
+                el.classList.add('active');
+                const idx = Array.from(thumbs).indexOf(el);
+                if (idx !== -1) currentIndex = idx;
+            }
+        }
+
+        // Đếm ngược tới 07:30 ngày 06/12/2026
+        const targetDate = new Date('2026-12-06T07:30:00').getTime();
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const gap = targetDate - now;
+
+            if (gap <= 0) {
+                document.getElementById('countdown').innerHTML =
+                    '<div style="grid-column: span 4; padding: 12px; background: #faf6ee; border-radius: 12px; color: #b5891b; font-weight: 600;">🎉 Hôm nay là ngày kỷ yếu rồi! Hẹn gặp bạn tại sân trường nhé!</div>';
+                return;
+            }
+
+            const d = Math.floor(gap / (1000 * 60 * 60 * 24));
+            const h = Math.floor((gap % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((gap % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((gap % (1000 * 60)) / 1000);
+
+            document.getElementById('days').innerText = String(d).padStart(2, '0');
+            document.getElementById('hours').innerText = String(h).padStart(2, '0');
+            document.getElementById('minutes').innerText = String(m).padStart(2, '0');
+            document.getElementById('seconds').innerText = String(s).padStart(2, '0');
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+     // --- Tự động chuyển ảnh mỗi 2 giây sau khi bấm mở thiệp ---
+        const autoPhotos = [
+            { src: 'anh2.jfif', caption: 'Tập thể sân trường THPT Cẩm Lý' },
+            { src: 'anh1.jfif', caption: 'Chuyến xe thanh xuân cùng lớp' },
+            { src: 'anh3.jfif', caption: 'Nhân vật chính: TuChimDai236' }
+        ];
+        let autoSlideIdx = 0;
+        let autoSlideTimer = null;
+
+        function runAutoSlide2s() {
+            clearInterval(autoSlideTimer);
+            autoSlideTimer = setInterval(() => {
+                autoSlideIdx = (autoSlideIdx + 1) % autoPhotos.length;
+                const thumbs = document.querySelectorAll('.thumb');
+                const next = autoPhotos[autoSlideIdx];
+                if (typeof selectPhoto === 'function') {
+                    selectPhoto(thumbs[autoSlideIdx] || null, next.src, next.caption);
+                }
+            }, 2000);
+        }
+
+        const _oldOpenInvitation = typeof openInvitation === 'function' ? openInvitation : null;
+        openInvitation = function () {
+            if (_oldOpenInvitation) {
+                _oldOpenInvitation();
+            } else {
+                const env = document.getElementById('envelope-screen');
+                if (env) env.classList.add('hidden');
+            }
+            runAutoSlide2s();
+        };</script>
 </body>
 </html>
