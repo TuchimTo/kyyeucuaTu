@@ -9,8 +9,8 @@
 
     <!-- Thẻ tạo giao diện "Thư bí mật" khi dán link lên Zalo / Messenger / Facebook -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="💌 Bạn nhận được một bức thư bí mật!">
-    <meta property="og:description" content="Chạm vào để mở phong thư kỷ yếu đặc biệt được gửi riêng cho bạn...">
+    <meta property="og:title" content="Thư mới — Bí Mật!!!!!!">
+    <meta property="og:description" content="Một lời mời nhỏ, dành cho những người đặc biệt.">
     <meta property="og:image" content="https://tuchimto.github.io/kyyeucuaTu/anh2.jfif">
 
     <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -276,10 +276,16 @@
             margin-bottom: 12px;
         }
         .gallery-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-        }
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.gallery-grid .gallery-item:nth-child(2) {
+  margin-top: 28px;
+}
+.gallery-grid .gallery-item:nth-child(3) {
+  grid-column: span 2;
+}
         .thumb {
             width: 100%;
             height: 95px;
