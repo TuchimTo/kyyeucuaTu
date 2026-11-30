@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Tiêu đề tab trình duyệt -->
+    <title>💌 Thư Bí Mật Kỷ Yếu - Gửi Riêng Cho Bạn</title>
+
+    <!-- Thẻ tạo giao diện "Thư bí mật" khi dán link lên Zalo / Messenger / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="💌 Bạn nhận được một bức thư bí mật!">
+    <meta property="og:description" content="Chạm vào để mở phong thư kỷ yếu đặc biệt được gửi riêng cho bạn...">
+    <meta property="og:image" content="anh2.jfif">
+
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #fdfbf7 0%, #f3ece0 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Màn hình phong bì mở đầu */
+        #envelope-screen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #2c251d 0%, #1a1510 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+            padding: 20px;
+            text-align: center;
+        }
+        #envelope-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .envelope-box {
+            background: #fffdf9;
+            padding: 35px 30px;
+            border-radius: 18px;
+            max-width: 380px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+            border: 2px solid #d4af37;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .wax-seal {
+            width: 68px;
+            height: 68px;
+            background: radial-gradient(circle at 30% 30%, #e6c35c, #b5891b);
+            border-radius: 50%;
+            margin: 0 auto 18px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            font-family: 'Dancing Script', cursive;
+            font-size: 28px;
+            box-shadow: 0 6px 15px rgba(181, 137, 27, 0.45);
+            border: 2px dashed rgba(255,255,255,0.6);
+        }
+        .env-label {
+            font-size: 12px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #8c7853;
+            margin-bottom: 8px;
+        }
+        .env-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 36px;
+            color: #b5891b;
+            margin-bottom: 10px;
+        }
+        .env-sender {
+            font-size: 15px;
+            color: #444;
+            margin-bottom: 24px;
+        }
+        .open-btn {
+            background: linear-gradient(135deg, #d4af37, #b5891b);
+            color: #fff;
+            border: none;
+            padding: 13px 32px;
+            border-radius: 30px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(181, 137, 27, 0.35);
+            transition: transform 0.25s ease;
+        }
+        .open-btn:hover { transform: scale(1.05); }
+
+        /* Nội dung thiệp chính */
+        .card {
+            background: #fff;
+            max-width: 520px;
+            width: 100%;
+            border-radius: 22px;
+            box-shadow: 0 18px 45px rgba(60, 45, 20, 0.12);
+            overflow: hidden;
+            border: 1px solid #eadbc0;
+            position: relative;
+        }
+
+        /* Thanh điều khiển nhạc nổi */
+        .music-bar {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            z-index: 900;
+        }
+        .music-btn {
+            background: rgba(255, 253, 249, 0.95);
+            border: 1.5px solid #d4af37;
+            color: #9e7614;
+            padding: 10px 16px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+        }
+        .music-btn:hover { background: #fdf6e7; }
+
+        /* Khung ảnh chính */
+        .hero-wrapper {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            background: #1e1e1e;
+            overflow: hidden;
+            border-bottom: 4px solid #d4af37;
+        }
+        .hero-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 0.4s ease;
+        }
+        .hero-badge {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            background: rgba(0,0,0,0.55);
+            color: #fff;
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            backdrop-filter: blur(4px);
+        }
+
+        .content {
+            padding: 30px 24px 36px;
+            text-align: center;
+        }
+        .subtitle {
+            font-size: 12px;
+            letter-spacing: 3.5px;
+            text-transform: uppercase;
+            color: #8c7853;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 44px;
+            color: #c59b27;
+            margin-bottom: 12px;
+            line-height: 1.15;
+        }
+        .sender-label {
+            font-size: 13px;
+            color: #777;
+            margin-bottom: 4px;
+        }
+        .name {
+            font-size: 28px;
+            font-weight: 700;
+            color: #222;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+        .school {
+            font-size: 14px;
+            font-weight: 600;
+            color: #b5891b;
+            margin-bottom: 24px;
+        }
+
+        /* Đồng hồ đếm ngược */
+        .countdown {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+        .cd-box {
+            background: #faf6ee;
+            border: 1px solid #eadbc0;
+            border-radius: 12px;
+            padding: 10px 4px;
+        }
+        .cd-num {
+            font-size: 20px;
+            font-weight: 700;
+            color: #b5891b;
+            display: block;
+        }
+        .cd-txt {
+            font-size: 11px;
+            color: #777;
+            text-transform: uppercase;
+        }
+
+        /* Hộp thông tin sự kiện */
+        .info-box {
+            background: #fdfaf4;
+            border-radius: 14px;
+            padding: 18px 20px;
+            margin-bottom: 24px;
+            border: 1px dashed #d4af37;
+            text-align: left;
+        }
+        .info-item {
+            margin: 10px 0;
+            font-size: 14.5px;
+            line-height: 1.5;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .info-item strong { color: #9e7614; }
+
+        /* Lời nhắn */
+        .message {
+            font-size: 14px;
+            line-height: 1.7;
+            color: #555;
+            font-style: italic;
+            margin-bottom: 26px;
+            padding: 0 6px;
+        }
+
+        /* Album 3 ảnh kỷ niệm */
+        .gallery-section {
+            margin-bottom: 28px;
+        }
+        .gallery-title {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #8c7853;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .thumb {
+            width: 100%;
+            height: 95px;
+            object-fit: cover;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: 0.25s;
+        }
+        .thumb:hover, .thumb.active {
+            border-color: #d4af37;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(0,0,0,0.15);
+        }
+
+        /* Nút bản đồ */
+        .btn-map {
+            display: inline-block;
+            background: linear-gradient(135deg, #d4af37, #b5891b);
+            color: #fff;
+            text-decoration: none;
+            padding: 13px 32px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: 0.3s;
+            box-shadow: 0 6px 18px rgba(181, 137, 27, 0.3);
+        }
+        .btn-map:hover {
+            transform: scale(1.04);
+            box-shadow: 0 8px 22px rgba(181, 137, 27, 0.45);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Nhạc nền -->
+    <audio id="bgMusic" loop>
+        <source src="nhac-nen.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Màn hình mở phong bì -->
+    <div id="envelope-screen">
+        <div class="envelope-box">
+            <div class="wax-seal">Tú</div>
+            <div class="env-label">Thư bí mật</div>
+            <h2 class="env-title">Thanh Xuân Của Chúng Ta</h2>
+            <p class="env-sender">Thân gửi từ: <strong>TuChimDai236</strong></p>
+            <button class="open-btn" onclick="openInvitation()">💌 Mở Thiệp Mời</button>
+        </div>
+    </div>
+
+    <!-- Nút bật/tắt nhạc góc dưới -->
+    <div class="music-bar">
+        <button class="music-btn" id="musicToggle" onclick="toggleMusic()">
+            🎵 Bật nhạc
+        </button>
+    </div>
+
+    <!-- Nội dung thiệp chính -->
+    <div class="card">
+        <div class="hero-wrapper">
+            <img id="mainDisplayImg" src="anh2.jfif" alt="Kỷ yếu TuChimDai236" class="hero-img">
+            <div class="hero-badge" id="imgCaption">Tập thể sân trường THPT Cẩm Lý</div>
+        </div>
+
+        <div class="content">
+            <div class="subtitle">Trân trọng kính mời</div>
+            <h1 class="title">Lễ Chụp Ảnh Kỷ Yếu</h1>
+
+            <div class="sender-label">Người gửi lời mời</div>
+            <div class="name">TuChimDai236</div>
+            <div class="school">Trường THPT Cẩm Lý</div>
+
+            <!-- Đếm ngược tới 07:30 06/12/2026 -->
+            <div class="countdown" id="countdown">
+                <div class="cd-box"><span class="cd-num" id="days">00</span><span class="cd-txt">Ngày</span></div>
+                <div class="cd-box"><span class="cd-num" id="hours">00</span><span class="cd-txt">Giờ</span></div>
+                <div class="cd-box"><span class="cd-num" id="minutes">00</span><span class="cd-txt">Phút</span></div>
+                <div class="cd-box"><span class="cd-num" id="seconds">00</span><span class="cd-txt">Giây</span></div>
+            </div>
+
+            <div class="info-box">
+                <div class="info-item">
+                    <span>⏰</span>
+                    <div><strong>Thời gian:</strong> 07:30 - 10:00 | Chủ Nhật, 06/12/2026</div>
+                </div>
+                <div class="info-item">
+                    <span>📍</span>
+                    <div><strong>Địa điểm:</strong> Sân trường THPT Cẩm Lý</div>
+                </div>
+            </div>
+
+            <p class="message">
+                "Thanh xuân giống như một cơn mưa rào, dù cho từng bị cảm lạnh vì tắm mưa, vẫn muốn được đắm mình trong cơn mưa ấy lần nữa."<br><br>
+                Sự có mặt của bạn chính là mảnh ghép không thể thiếu để ngày kỷ yếu của TuChimDai236 thêm trọn vẹn và đáng nhớ!
+            </p>
+
+            <!-- Bộ 3 ảnh kỷ niệm (bấm vào ảnh nhỏ để phóng to lên khung chính) -->
+            <div class="gallery-section">
+                <div class="gallery-title">Khoảnh khắc thanh xuân (Chạm để xem)</div>
+                <div class="gallery-grid">
+                    <img src="anh2.jfif" alt="Ảnh tập thể" class="thumb active" onclick="selectPhoto(this, 'anh2.jfif', 'Tập thể sân trường THPT Cẩm Lý')">
+                    <img src="anh1.jfif" alt="Ảnh trên xe" class="thumb" onclick="selectPhoto(this, 'anh1.jfif', 'Chuyến xe thanh xuân cùng lớp')">
+                    <img src="anh3.jfif" alt="TuChimDai236" class="thumb" onclick="selectPhoto(this, 'anh3.jfif', 'Nhân vật chính: TuChimDai236')">
+                </div>
+            </div>
+
+            <a href="https://www.google.com/maps/search/?api=1&query=THPT+C%E1%BA%A9m+L%C3%BD" target="_blank" class="btn-map">
+                📍 Xem Đường Đến THPT Cẩm Lý
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const music = document.getElementById('bgMusic');
+        const musicBtn = document.getElementById('musicToggle');
+        let isPlaying = false;
+
+        // Mở phong bì và tự phát nhạc
+        function openInvitation() {
+            document.getElementById('envelope-screen').classList.add('hidden');
+            music.play().then(() => {
+                isPlaying = true;
+                musicBtn.innerHTML = '🎶 Đang phát nhạc';
+            }).catch(() => {
+                isPlaying = false;
+                musicBtn.innerHTML = '🎵 Bật nhạc';
+            });
+        }
+
+        // Bật / tắt nhạc thủ công
+        function toggleMusic() {
+            if (!isPlaying) {
+                music.play().then(() => {
+                    isPlaying = true;
+                    musicBtn.innerHTML = '🎶 Đang phát nhạc';
+                });
+            } else {
+                music.pause();
+                isPlaying = false;
+                musicBtn.innerHTML = '🎵 Bật nhạc';
+            }
+        }
+
+        // Đổi ảnh trong album
+        function selectPhoto(el, src, caption) {
+            const mainImg = document.getElementById('mainDisplayImg');
+            mainImg.style.opacity = 0.2;
+            setTimeout(() => {
+                mainImg.src = src;
+                document.getElementById('imgCaption').innerText = caption;
+                mainImg.style.opacity = 1;
+            }, 180);
+
+            document.querySelectorAll('.thumb').forEach(img => img.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        // Đếm ngược tới 07:30 ngày 06/12/2026
+        const targetDate = new Date('2026-12-06T07:30:00').getTime();
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const gap = targetDate - now;
+
+            if (gap <= 0) {
+                document.getElementById('countdown').innerHTML =
+                    '<div style="grid-column: span 4; padding: 12px; background: #faf6ee; border-radius: 12px; color: #b5891b; font-weight: 600;">🎉 Hôm nay là ngày kỷ yếu rồi! Hẹn gặp bạn tại sân trường nhé!</div>';
+                return;
+            }
+
+            const d = Math.floor(gap / (1000 * 60 * 60 * 24));
+            const h = Math.floor((gap % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((gap % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((gap % (1000 * 60)) / 1000);
+
+            document.getElementById('days').innerText = String(d).padStart(2, '0');
+            document.getElementById('hours').innerText = String(h).padStart(2, '0');
+            document.getElementById('minutes').innerText = String(m).padStart(2, '0');
+            document.getElementById('seconds').innerText = String(s).padStart(2, '0');
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+    </script>
+</body>
+</html>
